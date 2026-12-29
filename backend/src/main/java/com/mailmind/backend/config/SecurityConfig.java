@@ -16,7 +16,7 @@ public class SecurityConfig {
     public FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration(
             JwtService jwtService,
             ObjectMapper objectMapper,
-            @Value("${cors.allowed-origins:http://localhost:5173}") String allowedOriginsCsv
+            @Value("${cors.allowed-origins:" + CorsConfig.DEFAULT_ALLOWED_ORIGINS + "}") String allowedOriginsCsv
     ) {
         JwtAuthenticationFilter filter = new JwtAuthenticationFilter(jwtService, objectMapper, allowedOriginsCsv);
         FilterRegistrationBean<JwtAuthenticationFilter> registration = new FilterRegistrationBean<>();

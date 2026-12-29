@@ -1,5 +1,6 @@
 package com.mailmind.backend.security;
 
+import com.mailmind.backend.config.CorsConfig;
 import com.mailmind.backend.exception.ApiErrorResponse;
 import com.mailmind.backend.exception.UnauthorizedException;
 import jakarta.servlet.FilterChain;
@@ -15,9 +16,8 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
@@ -36,14 +36,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     public JwtAuthenticationFilter(
             JwtService jwtService,
             ObjectMapper objectMapper,
-            @Value("${cors.allowed-origins:http://localhost:5173}") String allowedOriginsCsv
+            @Value("${cors.allowed-origins:" + CorsConfig.DEFAULT_ALLOWED_ORIGINS + "}") String allowedOriginsCsv
     ) {
         this.jwtService = jwtService;
         this.objectMapper = objectMapper;
-        this.allowedOrigins = Arrays.stream(allowedOriginsCsv.split(","))
-                .map(String::strip)
-                .filter(s -> !s.isEmpty())
-                .collect(Collectors.toSet());
+        this.allowedOrigins = new HashSet<>(CorsConfig.parseAllowedOrigins(allowedOriginsCsv));
     }
 
     @Override
@@ -85,7 +82,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     ) throws IOException {
         // Ensure CORS headers are present on 401 responses so browser clients can read the error
         String origin = request.getHeader(HttpHeaders.ORIGIN);
-        if (origin != null && allowedOrigins.contains(origin)) {
+        if (origin != null && allowedOrigins.contains(origin.replaceAll("/+$", ""))) {
             response.setHeader("Access-Control-Allow-Origin", origin);
             response.setHeader("Access-Control-Allow-Credentials", "true");
             response.setHeader("Vary", "Origin");
