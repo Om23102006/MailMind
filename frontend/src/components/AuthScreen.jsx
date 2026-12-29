@@ -16,7 +16,7 @@ function getPasswordStrength(password) {
   return { score, label: 'Strong', cls: 'strong' }
 }
 
-function AuthScreen({ onAuthenticated, sessionMessage, onClearSessionMessage }) {
+function AuthScreen({ onAuthenticated, onNavigate, sessionMessage, onClearSessionMessage }) {
   const [mode, setMode] = useState('login')
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -288,6 +288,33 @@ function AuthScreen({ onAuthenticated, sessionMessage, onClearSessionMessage }) 
                 </button>
               </>
             )}
+          </p>
+          <p className="auth-legal-links">
+            By continuing, you agree to our{' '}
+            <a
+              href="/terms"
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault()
+                  onNavigate('/terms')
+                }
+              }}
+            >
+              Terms of Service
+            </a>{' '}
+            and{' '}
+            <a
+              href="/privacy"
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault()
+                  onNavigate('/privacy')
+                }
+              }}
+            >
+              Privacy Policy
+            </a>
+            .
           </p>
         </section>
       </div>

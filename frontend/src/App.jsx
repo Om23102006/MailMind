@@ -21,6 +21,8 @@ import EmailRow from './components/EmailRow'
 import TaskRow from './components/TaskRow'
 import EmailDetailModal from './components/EmailDetailModal'
 import ComposeModal from './components/ComposeModal'
+import PrivacyPolicyPage from './components/PrivacyPolicyPage'
+import TermsOfServicePage from './components/TermsOfServicePage'
 import './App.css'
 
 const INITIAL_STATS = {
@@ -50,6 +52,7 @@ function getGreeting() {
 }
 
 function App() {
+  const [pathname, setPathname] = useState(() => window.location.pathname)
   const [authReady, setAuthReady] = useState(() => !tokenStorage.getToken())
   const [currentUser, setCurrentUser] = useState(() => tokenStorage.getUser())
   const [sessionMessage, setSessionMessage] = useState('')
@@ -110,6 +113,20 @@ function App() {
     setComposeOpen(false)
     setError('')
     setActive('Dashboard')
+  }, [])
+
+  const navigateTo = useCallback((nextPath) => {
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath)
+    }
+    setPathname(nextPath)
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [])
+
+  useEffect(() => {
+    const handlePopState = () => setPathname(window.location.pathname)
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
   }, [])
 
   const performLogout = useCallback(
@@ -523,6 +540,14 @@ function App() {
     }
   }
 
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/'
+  if (normalizedPath === '/privacy') {
+    return <PrivacyPolicyPage onNavigate={navigateTo} />
+  }
+  if (normalizedPath === '/terms') {
+    return <TermsOfServicePage onNavigate={navigateTo} />
+  }
+
   if (!authReady) {
     return (
       <div className="auth-boot">
@@ -536,6 +561,7 @@ function App() {
     return (
       <AuthScreen
         onAuthenticated={handleAuthenticated}
+        onNavigate={navigateTo}
         sessionMessage={sessionMessage}
         onClearSessionMessage={() => setSessionMessage('')}
       />
@@ -1184,7 +1210,33 @@ function App() {
             </section>
           )}
 
-          <footer>MailMind <span>•</span> Private multi-user email intelligence workspace.</footer>
+          <footer className="app-footer">
+            <span>MailMind</span>
+            <span className="footer-sep">•</span>
+            <span>Private multi-user email intelligence workspace.</span>
+            <span className="footer-sep">•</span>
+            <a
+              href="/privacy"
+              className="footer-link"
+              onClick={(e) => {
+                e.preventDefault()
+                navigateTo('/privacy')
+              }}
+            >
+              Privacy Policy
+            </a>
+            <span className="footer-sep">•</span>
+            <a
+              href="/terms"
+              className="footer-link"
+              onClick={(e) => {
+                e.preventDefault()
+                navigateTo('/terms')
+              }}
+            >
+              Terms of Service
+            </a>
+          </footer>
         </div>
       </main>
 
