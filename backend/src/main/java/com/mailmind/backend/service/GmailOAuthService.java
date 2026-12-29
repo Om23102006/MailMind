@@ -388,6 +388,27 @@ public class GmailOAuthService {
         }
     }
 
+    /**
+     * Best-effort revocation of stored Google OAuth tokens for a connected account.
+     * Never throws and never logs sensitive tokens or credentials.
+     */
+    public void revokeAccountTokensSafely(ConnectedEmailAccount account) {
+        String tokenToRevoke = account.getEncryptedRefreshToken() != null
+                ? account.getEncryptedRefreshToken()
+                : account.getEncryptedAccessToken();
+        if (tokenToRevoke != null && !tokenToRevoke.isBlank()) {
+            try {
+                revokeToken(encryptionService.decrypt(tokenToRevoke));
+            } catch (RuntimeException ignored) {
+                // Account deletion must proceed even if Google revocation fails or key changed
+            }
+        }
+        account.setEncryptedAccessToken(null);
+        account.setEncryptedRefreshToken(null);
+        account.setTokenExpiresAt(null);
+        account.setStatus("DISCONNECTED");
+    }
+
     private void revokeToken(String rawToken) {
         try {
             HttpRequest request = HttpRequest.newBuilder()

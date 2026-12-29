@@ -21,6 +21,7 @@ import EmailRow from './components/EmailRow'
 import TaskRow from './components/TaskRow'
 import EmailDetailModal from './components/EmailDetailModal'
 import ComposeModal from './components/ComposeModal'
+import DeleteAccountModal from './components/DeleteAccountModal'
 import PrivacyPolicyPage from './components/PrivacyPolicyPage'
 import TermsOfServicePage from './components/TermsOfServicePage'
 import './App.css'
@@ -83,6 +84,7 @@ function App() {
   const [selectedEmail, setSelectedEmail] = useState(null)
   const [modalBusy, setModalBusy] = useState(false)
   const [composeOpen, setComposeOpen] = useState(false)
+  const [deleteAccountOpen, setDeleteAccountOpen] = useState(false)
 
   const [health, setHealth] = useState({ status: 'CHECKING', message: 'Checking backend...' })
   const [aiStatus, setAiStatus] = useState({
@@ -111,6 +113,7 @@ function App() {
     setSearchResults(null)
     setSelectedEmail(null)
     setComposeOpen(false)
+    setDeleteAccountOpen(false)
     setError('')
     setActive('Dashboard')
   }, [])
@@ -1207,6 +1210,25 @@ function App() {
                   </span>
                 </div>
               </div>
+
+              <div className="settings-card danger-zone-card">
+                <div className="settings-row">
+                  <div>
+                    <strong className="danger-zone-title">Danger Zone</strong>
+                    <small>
+                      Permanently delete your MailMind account along with all email records,
+                      tasks, and connected Gmail OAuth credentials. This action cannot be undone.
+                    </small>
+                  </div>
+                  <button
+                    type="button"
+                    className="danger-btn"
+                    onClick={() => setDeleteAccountOpen(true)}
+                  >
+                    Delete Account
+                  </button>
+                </div>
+              </div>
             </section>
           )}
 
@@ -1264,6 +1286,19 @@ function App() {
         onClose={() => setComposeOpen(false)}
         onSend={handleSendEmail}
         onSaveDraft={handleCreateEmail}
+      />
+
+      <DeleteAccountModal
+        key={deleteAccountOpen ? 'delete-open' : 'delete-closed'}
+        open={deleteAccountOpen}
+        userEmail={currentUser.email}
+        onClose={() => setDeleteAccountOpen(false)}
+        onDeleted={(msg) => {
+          tokenStorage.clear()
+          setCurrentUser(null)
+          clearWorkspaceState()
+          setSessionMessage(msg)
+        }}
       />
     </div>
   )

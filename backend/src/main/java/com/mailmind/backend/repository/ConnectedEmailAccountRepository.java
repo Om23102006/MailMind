@@ -15,4 +15,6 @@ public interface ConnectedEmailAccountRepository extends JpaRepository<Connected
     Optional<ConnectedEmailAccount> findByOwnerIdAndEmailAddressIgnoreCase(Long ownerId, String emailAddress);
 
     Optional<ConnectedEmailAccount> findFirstByOwnerIdAndStatusOrderByUpdatedAtDesc(Long ownerId, String status);
+
+    void deleteByOwnerId(Long ownerId);
 }

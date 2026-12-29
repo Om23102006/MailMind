@@ -37,4 +37,6 @@ public interface EmailRepository extends JpaRepository<Email, Long> {
     long countByOwnerIdAndReadFalse(Long ownerId);
 
     long countByOwnerIdAndImportantTrue(Long ownerId);
+
+    void deleteByOwnerId(Long ownerId);
 }

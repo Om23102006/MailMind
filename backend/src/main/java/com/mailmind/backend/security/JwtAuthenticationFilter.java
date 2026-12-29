@@ -3,6 +3,7 @@ package com.mailmind.backend.security;
 import com.mailmind.backend.config.CorsConfig;
 import com.mailmind.backend.exception.ApiErrorResponse;
 import com.mailmind.backend.exception.UnauthorizedException;
+import com.mailmind.backend.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,15 +31,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     );
 
     private final JwtService jwtService;
+    private final UserRepository userRepository;
     private final ObjectMapper objectMapper;
     private final Set<String> allowedOrigins;
 
     public JwtAuthenticationFilter(
             JwtService jwtService,
+            UserRepository userRepository,
             ObjectMapper objectMapper,
             @Value("${cors.allowed-origins:" + CorsConfig.DEFAULT_ALLOWED_ORIGINS + "}") String allowedOriginsCsv
     ) {
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
         this.objectMapper = objectMapper;
         this.allowedOrigins = new HashSet<>(CorsConfig.parseAllowedOrigins(allowedOriginsCsv));
     }
@@ -68,6 +72,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = authHeader.substring(BEARER_PREFIX.length()).strip();
         try {
             AuthenticatedUser user = jwtService.parseAndValidate(token);
+            // Immediately reject JWTs belonging to deleted or nonexistent user accounts
+            if (!userRepository.existsById(user.id())) {
+                writeUnauthorized(request, response, "This account no longer exists. Please sign in again.");
+                return;
+            }
             request.setAttribute(CurrentUserProvider.REQUEST_ATTRIBUTE, user);
             filterChain.doFilter(request, response);
         } catch (UnauthorizedException ex) {

@@ -22,6 +22,8 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
 
     boolean existsByOwnerIdAndSourceEmailIdAndTitleIgnoreCase(Long ownerId, Long emailId, String title);
 
+    void deleteByOwnerId(Long ownerId);
+
     @Query("""
             SELECT COUNT(t) FROM Task t
             WHERE t.owner.id = :ownerId
